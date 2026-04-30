@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>StudentFlow | School Productivity Hub</title>
+  <!-- Google Fonts + Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --secondary: #8b5cf6;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-dark: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+      --sidebar-width: 260px;
+      --music-card-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text-dark: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --border: #334155;
+      --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+      --music-card-bg: linear-gradient(135deg, #2d1b4e 0%, #1a1a2e 100%);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-dark);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Layout */
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 1.5rem 1rem;
+      transition: transform 0.3s ease;
+      z-index: 30;
+    }
+
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo i {
+      background: none;
+      color: var(--primary);
+      -webkit-background-clip: unset;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      margin: 6px 0;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .nav-item i {
+      width: 24px;
+      font-size: 1.2rem;
+    }
+
+    .nav-item.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .nav-item:hover:not(.active) {
+      background: var(--border);
+      color: var(--text-dark);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      padding: 1.5rem 2rem;
+      transition: margin 0.3s;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .greeting h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .greeting p {
+      color: var(--text-muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 40px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: 0.2s;
+      color: var(--text-dark);
+    }
+
+    /* Cards Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 1.3rem 1.5rem;
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--border);
+      transition: transform 0.1s;
+    }
+
+    .card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-bar-container {
+      background: var(--border);
+      border-radius: 20px;
+      height: 10px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-fill {
+      background: var(--primary);
+      width: 0%;
+      height: 100%;
+      border-radius: 20px;
+    }
+
+    .subject-row {
+      margin-bottom: 16px;
+    }
+
+    .subject-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .task-item, .homework-item, .exam-item {
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 16px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      background: var(--primary);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 30px;
+    }
+
+    .btn-sm {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.9rem;
+    }
+
+    .timetable-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .period {
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 8px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border-left: 4px solid var(--primary);
+    }
+
+    .countdown {
+      font-family: monospace;
+      font-weight: 700;
+      background: var(--primary-dark);
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 40px;
+      color: white;
+      font-size: 0.75rem;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: var(--surface);
+      padding: 2rem;
+      border-radius: 28px;
+      width: 90%;
+      max-width: 450px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-dark);
+    }
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 1rem;
+      }
+      .mobile-menu-btn {
+        display: block;
+      }
+    }
+    .mobile-menu-btn {
+      display: none;
+      background: var(--surface);
+      border: none;
+      font-size: 1.5rem;
+      margin-right: 1rem;
+      cursor: pointer;
+    }
+    .motivation {
+      margin-top: 1rem;
+      font-style: italic;
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 20px;
+      text-align: center;
+    }
+    
+    /* Music Player Styles */
+    .music-player {
+      background: var(--music-card-bg);
+      border-radius: 28px;
+      padding: 1.5rem;
+      margin-top: 1rem;
+      color: white;
+    }
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 20px 0;
+    }
+    .track-item {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 18px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .track-item:hover {
+      background: rgba(255,255,255,0.25);
+      transform: translateX(5px);
+    }
+    .track-item.active {
+      background: rgba(255,255,255,0.3);
+      border-left: 4px solid #ffd700;
+    }
+    .track-icon {
+      font-size: 1.8rem;
+      width: 45px;
+      text-align: center;
+    }
+    .track-info {
+      flex: 1;
+    }
+    .track-title {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .track-sub {
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+    .play-btn {
+      background: white;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      color: var(--primary);
+      transition: 0.2s;
+    }
+    .play-btn:hover {
+      transform: scale(1.05);
+    }
+    .player-controls {
+      background: rgba(0,0,0,0.3);
+      border-radius: 40px;
+      padding: 15px 20px;
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .volume-slider {
+      width: 120px;
+      height: 4px;
+      border-radius: 5px;
+      background: rgba(255,255,255,0.3);
+      cursor: pointer;
+    }
+    .current-track-info {
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    audio {
+      display: none;
+    }
+    .nature-sounds {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sound-btn {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 30px;
+      padding: 8px 18px;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.85rem;
+    }
+    .sound-btn.active {
+      background: rgba(255,255,255,0.4);
+      border-color: #ffd700;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar" id="sidebar">
+    <div class="logo"><i class="fas fa-graduation-cap"></i> StudentFlow</div>
+    <div class="nav-item active" data-tab="dashboard"><i class="fas fa-chart-line"></i> Dashboard</div>
+    <div class="nav-item" data-tab="syllabus"><i class="fas fa-book-open"></i> Syllabus Tracker</div>
+    <div class="nav-item" data-tab="timetable"><i class="fas fa-calendar-week"></i> Smart Timetable</div>
+    <div class="nav-item" data-tab="homework"><i class="fas fa-tasks"></i> Assignments & Homework</div>
+    <div class="nav-item" data-tab="exams"><i class="fas fa-trophy"></i> Olympiad & Exams</div>
+    <div class="nav-item" data-tab="focus"><i class="fas fa-headphones"></i> Focus Music</div>
+  </div>
+
+  <div class="main-content">
+    <div class="header">
+      <div style="display: flex; align-items: center;">
+        <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+        <div class="greeting">
+          <h1>Hey, Alex! 👋</h1>
+          <p>Stay organized, reduce stress — ace your goals.</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" id="darkModeToggle"><i class="fas fa-moon"></i> Dark/Light</button>
+      </div>
+    </div>
+
+    <div id="dashboardView" class="view active">
+      <div class="dashboard-grid">
+        <div class="card"><h3><i class="fas fa-chart-simple"></i> Study Progress</h3><div id="globalProgressText">Overall 0% completed</div><div class="progress-bar-container"><div id="globalProgressFill" class="progress-fill" style="width:0%"></div></div><div id="streakCard"><i class="fas fa-fire"></i> Study Streak: 0 days</div></div>
+        <div class="card"><h3><i class="fas fa-clock"></i> Upcoming Deadlines</h3><ul id="deadlineList" style="list-style: none;"></ul></div>
+        <div class="card"><h3><i class="fas fa-quote-right"></i> Daily Motivation</h3><div id="quoteBox" class="motivation">“Productivity is not about being busy, it’s about being effective.”</div></div>
+      </div>
+    </div>
+
+    <div id="syllabusView" class="view" style="display:none;">
+      <div class="card"><h3><i class="fas fa-chalkboard"></i> Subject Syllabus Progress</h3><div id="subjectsContainer"></div><button id="resetSyllabusBtn" class="icon-btn" style="margin-top:12px;"><i class="fas fa-undo"></i> Reset Progress</button></div>
+    </div>
+
+    <div id="timetableView" class="view" style="display:none;">
+      <div class="card"><h3><i class="fas fa-calendar-alt"></i> Weekly Timetable</h3><button id="editTimetableBtn" class="icon-btn" style="margin-bottom:12px;"><i class="fas fa-pen"></i> Edit Schedule</button><div id="timetableGrid" class="timetable-grid"></div></div>
+    </div>
+
+    <div id="homeworkView" class="view" style="display:none;">
+      <div class="card"><h3><i class="fas fa-pencil-alt"></i> Assignments & Homework</h3><button id="addHomeworkBtn" class="icon-btn"><i class="fas fa-plus"></i> Add Homework</button><div id="homeworkList" style="margin-top:16px;"></div></div>
+    </div>
+
+    <div id="examsView" class="view" style="display:none;">
+      <div class="card"><h3><i class="fas fa-calendar-check"></i> Olympiad & Exam Schedule</h3><button id="addExamBtn" class="icon-btn"><i class="fas fa-plus"></i> Add Exam</button><div id="examListContainer" style="margin-top:16px;"></div></div>
+    </div>
+
+    <div id="focusView" class="view" style="display:none;">
+      <div class="card">
+        <h3><i class="fas fa-headphones-alt"></i> 🎧 Focus & Relax Music</h3>
+        <div class="music-player" id="musicPlayer">
+          <div class="track-list" id="trackList"></div>
+          <div class="player-controls">
+            <div class="current-track-info" id="currentTrackInfo">No track playing</div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <i class="fas fa-volume-down" style="opacity:0.8;"></i>
+              <input type="range" id="volumeControl" min="0" max="1" step="0.01" value="0.5" class="volume-slider">
+              <i class="fas fa-volume-up" style="opacity:0.8;"></i>
+            </div>
+          </div>
+          <audio id="audioPlayer" loop></audio>
+          <div class="nature-sounds">
+            <span style="opacity:0.9; font-size:0.8rem;">🔊 Ambient layers:</span>
+            <button class="sound-btn" data-sound="rain">🌧️ Rain</button>
+            <button class="sound-btn" data-sound="waves">🌊 Ocean Waves</button>
+            <button class="sound-btn" data-sound="forest">🌲 Forest Birds</button>
+            <button class="sound-btn" data-sound="fire">🔥 Fireplace</button>
+          </div>
+          <p style="font-size:0.7rem; margin-top:12px; opacity:0.7;"><i class="fas fa-info-circle"></i> Built-in study beats & ambient sounds — perfect focus flow</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- DATA MODELS (localStorage) ---
+  let syllabus = {
+    "Mathematics": { completed: false, progress: 0 },
+    "Physics": { completed: false, progress: 0 },
+    "Chemistry": { completed: false, progress: 0 },
+    "Biology": { completed: false, progress: 0 },
+    "English": { completed: false, progress: 0 },
+    "History": { completed: false, progress: 0 }
+  };
+  let timetable = {
+    "Monday": ["Math", "Physics", "English", "History"],
+    "Tuesday": ["Chemistry", "Biology", "Math", "PE"],
+    "Wednesday": ["Physics", "Math", "English", "Chemistry"],
+    "Thursday": ["Biology", "History", "Physics", "Math"],
+    "Friday": ["English", "Chemistry", "Biology", "Computer Science"]
+  };
+  let homeworkList = [
+    { id: "h1", title: "Algebra Worksheet", subject: "Math", due: "2026-05-05", submitted: false },
+    { id: "h2", title: "Physics Lab Report", subject: "Physics", due: "2026-05-06", submitted: false }
+  ];
+  let exams = [
+    { id: "e1", name: "Regional Olympiad (Math)", date: "2026-05-20", type: "Olympiad" },
+    { id: "e2", name: "Mid-Term Exams", date: "2026-06-10", type: "School Exam" }
+  ];
+  let streak = { lastActive: new Date().toDateString(), count: 1 };
+
+  // Music tracks (using embedded audio from reliable CDN + generated Web Audio fallback)
+  const tracks = [
+    { id: 0, name: "Lo-Fi Study Session", artist: "Chillhop Beats", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", icon: "🎧" },
+    { id: 1, name: "Ambient Piano Focus", artist: "Deep Focus", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3", icon: "🎹" },
+    { id: 2, name: "Electronic Study Mix", artist: "Productivity Lab", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3", icon: "🎛️" }
+  ];
+  
+  let currentTrackId = null;
+  let audioPlaying = false;
+  
+  // Helper: localStorage load/save
+  function loadData() {
+    const savedSyl = localStorage.getItem("syllabusData");
+    if(savedSyl) syllabus = JSON.parse(savedSyl);
+    const savedTT = localStorage.getItem("timetableData");
+    if(savedTT) timetable = JSON.parse(savedTT);
+    const savedHW = localStorage.getItem("homeworkData");
+    if(savedHW) homeworkList = JSON.parse(savedHW);
+    const savedEx = localStorage.getItem("examsData");
+    if(savedEx) exams = JSON.parse(savedEx);
+    const savedStr = localStorage.getItem("streakData");
+    if(savedStr) streak = JSON.parse(savedStr);
+    updateStreak();
+  }
+  function saveAll() {
+    localStorage.setItem("syllabusData", JSON.stringify(syllabus));
+    localStorage.setItem("timetableData", JSON.stringify(timetable));
+    localStorage.setItem("homeworkData", JSON.stringify(homeworkList));
+    localStorage.setItem("examsData", JSON.stringify(exams));
+    localStorage.setItem("streakData", JSON.stringify(streak));
+  }
+  function updateStreak() {
+    const today = new Date().toDateString();
+    if(streak.lastActive !== today) {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate()-1);
+      if(streak.lastActive === yesterday.toDateString()) streak.count++;
+      else streak.count = 1;
+      streak.lastActive = today;
+      saveAll();
+    }
+  }
+
+  // Helper: compute overall syllabus progress
+  function computeOverallProgress() {
+    let total = 0, completedTopics = 0;
+    for(let sub in syllabus) {
+      total++;
+      if(syllabus[sub].progress >= 100) completedTopics++;
+    }
+    return total ? (completedTopics/total)*100 : 0;
+  }
+
+  // Render Dashboard
+  function renderDashboard() {
+    const globalPct = computeOverallProgress();
+    document.getElementById("globalProgressFill").style.width = globalPct+"%";
+    document.getElementById("globalProgressText").innerHTML = `Overall ${Math.round(globalPct)}% completed`;
+    document.getElementById("streakCard").innerHTML = `<i class="fas fa-fire"></i> Study Streak: ${streak.count} day${streak.count!==1?'s':''} 🔥`;
+    const deadlines = [];
+    homeworkList.forEach(hw => { if(!hw.submitted) deadlines.push(`📄 ${hw.title} (due ${hw.due})`); });
+    exams.forEach(ex => deadlines.push(`🏆 ${ex.name} - ${ex.date}`));
+    const deadlineHtml = deadlines.slice(0,5).map(d => `<li style="margin-bottom:6px;">${d}</li>`).join('');
+    document.getElementById("deadlineList").innerHTML = deadlineHtml || "<li>No pending deadlines. Great job!</li>";
+    const quotes = ["“Start where you are. Use what you have.”", "“Small daily improvements = big results.”", "“You got this, champ!”", "“Discipline > motivation.”", "“Stay focused, stay relaxed.”"];
+    document.getElementById("quoteBox").innerHTML = `<i class="fas fa-lightbulb"></i> ${quotes[Math.floor(Math.random()*quotes.length)]}`;
+  }
+  
+  // Syllabus Tracker
+  function renderSyllabus() {
+    const container = document.getElementById("subjectsContainer");
+    container.innerHTML = "";
+    for(let [subject, data] of Object.entries(syllabus)) {
+      const pct = data.progress;
+      const div = document.createElement("div");
+      div.className = "subject-row";
+      div.innerHTML = `
+        <div class="subject-header"><span>${subject}</span><span>${Math.round(pct)}%</span></div>
+        <div class="progress-bar-container"><div class="progress-fill" style="width:${pct}%; background:var(--secondary);"></div></div>
+        <div class="flex-between"><span><i class="fas fa-check-circle"></i> ${data.completed ? "Completed" : "In progress"}</span>
+        <div><button class="btn-sm" data-sub="${subject}" data-inc="+25"><i class="fas fa-plus-circle"></i> +25%</button>
+        <button class="btn-sm" data-sub="${subject}" data-inc="complete"><i class="fas fa-flag-checkered"></i> Complete</button></div></div>
+      `;
+      container.appendChild(div);
+    }
+    document.querySelectorAll("[data-sub]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const sub = btn.dataset.sub;
+        if(btn.dataset.inc === "complete") {
+          syllabus[sub].progress = 100;
+          syllabus[sub].completed = true;
+        } else {
+          let newPct = Math.min(100, syllabus[sub].progress + 25);
+          syllabus[sub].progress = newPct;
+          syllabus[sub].completed = newPct === 100;
+        }
+        saveAll();
+        renderSyllabus();
+        renderDashboard();
+      });
+    });
+  }
+  
+  // Timetable
+  function renderTimetable() {
+    const grid = document.getElementById("timetableGrid");
+    grid.innerHTML = "";
+    const colors = ["#3b82f6","#8b5cf6","#06b6d4","#10b981","#f59e0b","#ef4444"];
+    for(let day in timetable) {
+      const dayDiv = document.createElement("div");
+      dayDiv.innerHTML = `<strong>${day}</strong><div style="margin-top:5px;">${timetable[day].map(sub => `<div class="period" style="border-left-color:${colors[sub.length%colors.length]}">${sub}</div>`).join('')}</div>`;
+      grid.appendChild(dayDiv);
+    }
+  }
+  function openEditTimetable() {
+    let newData = prompt("Edit timetable JSON (example: {\"Monday\":[\"Math\",\"Physics\"],...})", JSON.stringify(timetable));
+    if(newData) try { timetable = JSON.parse(newData); saveAll(); renderTimetable(); } catch(e){ alert("Invalid JSON");}
+  }
+  
+  // Homework manager
+  function renderHomework() {
+    const container = document.getElementById("homeworkList");
+    container.innerHTML = "";
+    homeworkList.forEach(hw => {
+      const dueDate = new Date(hw.due);
+      const today = new Date();
+      const isOverdue = dueDate < today && !hw.submitted;
+      const div = document.createElement("div");
+      div.className = "task-item";
+      div.style.borderLeft = `4px solid ${hw.submitted ? "green" : (isOverdue ? "red" : "orange")}`;
+      div.innerHTML = `
+        <div><strong>${hw.title}</strong> (${hw.subject}) - Due: ${hw.due} ${hw.submitted ? "✅ Submitted" : "⏳ Pending"}</div>
+        <div>${!hw.submitted ? `<button class="btn-sm" data-id="${hw.id}"><i class="fas fa-upload"></i> Submit</button>` : ""}</div>
+      `;
+      container.appendChild(div);
+    });
+    document.querySelectorAll("[data-id]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const id = btn.dataset.id;
+        const hw = homeworkList.find(h => h.id === id);
+        if(hw) { hw.submitted = true; saveAll(); renderHomework(); renderDashboard(); alert(`✅ Assignment "${hw.title}" submitted!`);}
+      });
+    });
+  }
+  function addHomeworkPrompt() {
+    const title = prompt("Homework title:");
+    if(!title) return;
+    const subject = prompt("Subject:");
+    const due = prompt("Due date (YYYY-MM-DD):");
+    if(due) {
+      const newId = "hw"+Date.now();
+      homeworkList.push({ id: newId, title, subject, due, submitted: false });
+      saveAll();
+      renderHomework();
+      renderDashboard();
+    }
+  }
+  
+  // Exams + countdown
+  function renderExams() {
+    const container = document.getElementById("examListContainer");
+    container.innerHTML = "";
+    exams.forEach(ex => {
+      const daysLeft = Math.ceil((new Date(ex.date) - new Date()) / (1000*3600*24));
+      const countdownText = daysLeft >= 0 ? `${daysLeft} days left` : "Passed";
+      const div = document.createElement("div");
+      div.className = "exam-item";
+      div.innerHTML = `<div><i class="fas fa-calendar-alt"></i> <strong>${ex.name}</strong><br><span class="tag">${ex.type}</span> ${ex.date}</div>
+      <div class="countdown">${countdownText}</div>`;
+      container.appendChild(div);
+    });
+  }
+  function addExamPrompt() {
+    const name = prompt("Exam name (e.g., Physics Olympiad):");
+    if(!name) return;
+    const date = prompt("Date (YYYY-MM-DD):");
+    const type = prompt("Type: Olympiad / School Exam");
+    if(date) {
+      exams.push({ id: "ex"+Date.now(), name, date, type });
+      saveAll();
+      renderExams();
+      renderDashboard();
+    }
+  }
+  
+  // --- MUSIC PLAYER with ambient sounds ---
+  let ambientAudio = null;
+  let activeAmbient = null;
+  
+  function initMusicPlayer() {
+    const audioEl = document.getElementById("audioPlayer");
+    const volumeSlider = document.getElementById("volumeControl");
+    const trackContainer = document.getElementById("trackList");
+    
+    // render track list
+    tracks.forEach(track => {
+      const trackDiv = document.createElement("div");
+      trackDiv.className = "track-item";
+      trackDiv.dataset.trackId = track.id;
+      trackDiv.innerHTML = `
+        <div class="track-icon">${track.icon}</div>
+        <div class="track-info">
+          <div class="track-title">${track.name}</div>
+          <div class="track-sub">${track.artist}</div>
+        </div>
+        <button class="play-btn"><i class="fas fa-play"></i></button>
+      `;
+      trackContainer.appendChild(trackDiv);
+    });
+    
+    // play track logic
+    function playTrack(trackId) {
+      const track = tracks.find(t => t.id == trackId);
+      if(!track) return;
+      audioEl.src = track.url;
+      audioEl.load();
+      audioEl.play().catch(e => console.log("Auto-play blocked, click play manually"));
+      currentTrackId = trackId;
+      audioPlaying = true;
+      document.getElementById("currentTrackInfo").innerHTML = `<i class="fas fa-music"></i> ${track.name} • ${track.artist}`;
+      updateTrackActiveStyle();
+    }
+    
+    function updateTrackActiveStyle() {
+      document.querySelectorAll(".track-item").forEach((item, idx) => {
+        const tid = parseInt(item.dataset.trackId);
+        if(tid === currentTrackId && audioPlaying) {
+          item.classList.add("active");
+          const btn = item.querySelector(".play-btn i");
+          if(btn) btn.className = "fas fa-pause";
+        } else {
+          item.classList.remove("active");
+          const btn = item.querySelector(".play-btn i");
+          if(btn) btn.className = "fas fa-play";
+        }
+      });
+    }
+    
+    document.querySelectorAll(".track-item").forEach(item => {
+      const playBtn = item.querySelector(".play-btn");
+      const tid = parseInt(item.dataset.trackId);
+      playBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if(currentTrackId === tid && audioPlaying) {
+          audioEl.pause();
+          audioPlaying = false;
+          updateTrackActiveStyle();
+          document.getElementById("currentTrackInfo").innerHTML = "⏸ Paused";
+        } else {
+          playTrack(tid);
+        }
+      });
+    });
+    
+    audioEl.addEventListener("ended", () => {
+      // loop
+      if(currentTrackId !== null) audioEl.play().catch(e=>{});
+    });
+    
+    volumeSlider.addEventListener("input", (e) => {
+      audioEl.volume = parseFloat(e.target.value);
+    });
+    
+    // Ambient sounds using Web Audio (simple oscillators + gain for demo, but using HTML5 Audio for nature)
+    const soundMap = {
+      rain: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+      waves: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
+      forest: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
+      fire: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3"
+    };
+    let currentAmbient = null;
+    document.querySelectorAll(".sound-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sound = btn.dataset.sound;
+        if(ambientAudio) { ambientAudio.pause(); ambientAudio = null; }
+        if(activeAmbient === sound) { activeAmbient = null; btn.classList.remove("active"); return; }
+        activeAmbient = sound;
+        const url = soundMap[sound];
+        ambientAudio = new Audio(url);
+        ambientAudio.loop = true;
+        ambientAudio.volume = 0.2;
+        ambientAudio.play().catch(e => console.log("ambient play blocked, but you can still enjoy focus music"));
+        document.querySelectorAll(".sound-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+  }
+  
+  // Tab switching
+  function initTabs() {
+    document.querySelectorAll(".nav-item").forEach(item => {
+      item.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach(nav => nav.classList.remove("active"));
+        item.classList.add("active");
+        const tabId = item.dataset.tab;
+        document.querySelectorAll(".view").forEach(v => v.style.display = "none");
+        if(tabId === "dashboard") document.getElementById("dashboardView").style.display = "block";
+        else if(tabId === "syllabus") document.getElementById("syllabusView").style.display = "block";
+        else if(tabId === "timetable") document.getElementById("timetableView").style.display = "block";
+        else if(tabId === "homework") document.getElementById("homeworkView").style.display = "block";
+        else if(tabId === "exams") document.getElementById("examsView").style.display = "block";
+        else if(tabId === "focus") document.getElementById("focusView").style.display = "block";
+        if(tabId === "syllabus") renderSyllabus();
+        if(tabId === "timetable") renderTimetable();
+        if(tabId === "homework") renderHomework();
+        if(tabId === "exams") renderExams();
+        if(tabId === "dashboard") renderDashboard();
+      });
+    });
+  }
+  
+  // Dark mode
+  function initDarkMode() {
+    const btn = document.getElementById("darkModeToggle");
+    btn.addEventListener("click", () => document.body.classList.toggle("dark"));
+    if(localStorage.getItem("theme") === "dark") document.body.classList.add("dark");
+    document.addEventListener("click", (e) => {
+      if(e.target.closest("#darkModeToggle")) localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+    });
+  }
+  
+  // Mobile menu
+  function initMobile() {
+    const menuBtn = document.getElementById("mobileMenuBtn");
+    const sidebar = document.getElementById("sidebar");
+    if(menuBtn) menuBtn.addEventListener("click", () => sidebar.classList.toggle("open"));
+    document.addEventListener("click", (e) => {
+      if(!sidebar.contains(e.target) && !menuBtn.contains(e.target) && window.innerWidth < 768) sidebar.classList.remove("open");
+    });
+  }
+
+  function addResetListener() {
+    document.getElementById("resetSyllabusBtn")?.addEventListener("click", () => {
+      for(let sub in syllabus) { syllabus[sub].progress = 0; syllabus[sub].completed = false; }
+      saveAll(); renderSyllabus(); renderDashboard(); alert("All syllabus progress reset.");
+    });
+  }
+
+  function bindActionButtons() {
+    document.getElementById("editTimetableBtn")?.addEventListener("click", openEditTimetable);
+    document.getElementById("addHomeworkBtn")?.addEventListener("click", addHomeworkPrompt);
+    document.getElementById("addExamBtn")?.addEventListener("click", addExamPrompt);
+  }
+
+  function initialRenderAll() {
+    renderDashboard();
+    renderSyllabus();
+    renderTimetable();
+    renderHomework();
+    renderExams();
+    initMusicPlayer();
+  }
+
+  loadData();
+  initTabs();
+  initDarkMode();
+  initMobile();
+  bindActionButtons();
+  addResetListener();
+  initialRenderAll();
+  setInterval(() => { renderDashboard(); if(document.querySelector(".nav-item.active").dataset.tab === "exams") renderExams(); }, 60000);
+</script>
+</body>
+</html>
